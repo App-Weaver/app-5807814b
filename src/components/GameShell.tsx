@@ -28,7 +28,7 @@ const DEFAULT_HUD: HudSnapshot = {
   wave: 0,
   totalWaves: TOTAL_WAVES,
   waveInProgress: false,
-  nextWaveLabel: "8 Wind-Up Mice",
+  nextWaveLabel: "5 Wind-Up Mice",
   autoWaveCountdown: null,
   autoWaveEnabled: true,
   treats: INITIAL_TREATS,

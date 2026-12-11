@@ -192,51 +192,40 @@ export function bakeLivingRoomBackdrop(dpr: number): HTMLCanvasElement {
     ctx.stroke();
   }
 
-  // 3. Living room furniture edges (bookshelf top-right, sofa left/right)
-  // Top-right bookshelf ledge
+  // 3. Living room furniture edges tucked neatly outside the expanded center rug
+  // Top-right bookshelf ledge (above rug fringe)
   fillMisregistered(ctx, PALETTE.shelfBase, () =>
-    traceRoundedRect(ctx, 148, 66, 224, 58, 12)
+    traceRoundedRect(ctx, 154, 56, 218, 34, 10)
   );
-  strokeInk(ctx, () => traceRoundedRect(ctx, 148, 66, 224, 58, 12), 2.5);
-  // Subtle wood grain lines on shelf
+  strokeInk(ctx, () => traceRoundedRect(ctx, 154, 56, 218, 34, 10), 2.5);
   ctx.save();
   ctx.strokeStyle = PALETTE.padInk;
   ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(160, 82);
-  ctx.lineTo(240, 82);
-  ctx.moveTo(270, 114);
-  ctx.lineTo(356, 114);
+  ctx.moveTo(166, 70);
+  ctx.lineTo(246, 70);
+  ctx.moveTo(274, 80);
+  ctx.lineTo(358, 80);
   ctx.stroke();
   ctx.restore();
 
-  // Left sofa armrest
+  // Slim left sofa edge outside the rug
   fillMisregistered(ctx, PALETTE.sofaBase, () =>
-    traceRoundedRect(ctx, 6, 166, 56, 376, 16)
+    traceRoundedRect(ctx, -6, 152, 24, 396, 12)
   );
-  strokeInk(ctx, () => traceRoundedRect(ctx, 6, 166, 56, 376, 16), 2.5);
-  // Sofa tufting stitches
-  ctx.save();
-  ctx.strokeStyle = PALETTE.padInk;
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([4, 6]);
-  ctx.beginPath();
-  ctx.moveTo(22, 184);
-  ctx.lineTo(22, 524);
-  ctx.stroke();
-  ctx.restore();
+  strokeInk(ctx, () => traceRoundedRect(ctx, -6, 152, 24, 396, 12), 2.2);
 
-  // Right accent sideboard / ottoman edge
+  // Slim right sideboard edge outside the rug
   fillMisregistered(ctx, PALETTE.sofaBase, () =>
-    traceRoundedRect(ctx, 332, 166, 52, 212, 14)
+    traceRoundedRect(ctx, 372, 152, 24, 240, 12)
   );
-  strokeInk(ctx, () => traceRoundedRect(ctx, 332, 166, 52, 212, 14), 2.5);
+  strokeInk(ctx, () => traceRoundedRect(ctx, 372, 152, 24, 240, 12), 2.2);
 
-  // 4. Main living room woven rug area
-  const rugX = 48;
-  const rugY = 122;
-  const rugW = 294;
-  const rugH = 472;
+  // 4. Expanded main center living room woven rug (all placement pads sit inside)
+  const rugX = 24;
+  const rugY = 104;
+  const rugW = 342;
+  const rugH = 496;
 
   // Rug fringe tassels top & bottom
   ctx.save();

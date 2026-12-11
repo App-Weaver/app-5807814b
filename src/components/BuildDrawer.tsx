@@ -66,18 +66,13 @@ export function BuildDrawer({
             <button
               key={type}
               type="button"
+              aria-pressed={selected}
               onMouseEnter={() => onPreview(type)}
               onFocus={() => onPreview(type)}
-              onClick={() => {
-                if (selected && canAfford) {
-                  onBuild(type);
-                } else {
-                  onPreview(type);
-                }
-              }}
+              onClick={() => onPreview(type)}
               className={`riso-press flex flex-col items-center rounded-xl border-2 p-1.5 text-center transition-all ${
                 selected
-                  ? "border-[#2B2344] bg-[#E7DEC8] shadow-[2px_2px_0_#2B2344]"
+                  ? "-translate-y-0.5 border-[#2B2344] bg-[#E7DEC8] shadow-[2px_3px_0_#2B2344]"
                   : "border-[#2B2344]/35 bg-[#F4EFE6]"
               } ${canAfford ? "" : "opacity-50"}`}
             >

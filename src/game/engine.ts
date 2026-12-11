@@ -895,7 +895,7 @@ export class GameEngine {
     enemy.hp -= amount;
     enemy.hitFlash = 1;
 
-    // Wave 10 Boss spawns 3 Crinkle Balls at 50% HP
+    // Wave 10 Boss spawns 5 Crinkle Balls at 50% HP
     if (
       enemy.type === "fish" &&
       !enemy.spawnedHalfHpCrinkles &&
@@ -903,9 +903,9 @@ export class GameEngine {
       enemy.hp <= enemy.maxHp * 0.5
     ) {
       enemy.spawnedHalfHpCrinkles = true;
-      this.spawnText(enemy.x, enemy.y - 30, "CRINKLE PACK!", PALETTE.crinklePink);
-      for (let k = 0; k < 3; k++) {
-        this.spawnEnemy("crinkle", Math.max(0, enemy.dist - 12 - k * 14));
+      this.spawnText(enemy.x, enemy.y - 30, "CRINKLE SWARM!", PALETTE.crinklePink);
+      for (let k = 0; k < 5; k++) {
+        this.spawnEnemy("crinkle", Math.max(0, enemy.dist - 10 - k * 13));
       }
     }
 
