@@ -68,7 +68,7 @@ export async function POST(request: Request) {
   const input = [
     `Toy Box Jailbreak Match Report:`,
     `- Outcome: ${victory ? "Victory (Cleared all 10 waves)" : `Defeated on Wave ${waveReached}/10`}`,
-    `- Nap Cushion HP left: ${remainingHp}/10`,
+    `- Nap Cushion HP left: ${remainingHp}/8`,
     `- Toys Defeated: ${toysDefeated}, Total Treats Earned: ${treatsEarned}`,
     `- Cat Squad: ${tabby} Tabby (fast single-target), ${tuxedo} Tuxedo (marble splash AoE), ${calico} Calico (slow aura), ${black} Black Cat (high-HP sniper).`,
     playerNote ? `- Player note: ${playerNote}` : "",

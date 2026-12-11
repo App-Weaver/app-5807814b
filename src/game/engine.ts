@@ -22,6 +22,8 @@ import {
   TowerType,
   WAVE_SCHEDULE,
   waveClearBonus,
+  waveEnemyHpMultiplier,
+  waveEnemySpeedMultiplier,
 } from "./config";
 import { PALETTE } from "./palette";
 import {
@@ -122,7 +124,8 @@ interface EnemyEntity {
   // Boss Fish behavior
   lungeTimer: number;
   lungeBoost: number;
-  spawnedHalfHpCrinkles: boolean;
+  bossSwarmStage: number; // 0 -> 1 (at 70% HP) -> 2 (at 35% HP)
+  speedScale: number;
 }
 
 interface ProjectileEntity {
@@ -652,17 +655,20 @@ export class GameEngine {
   private spawnEnemy(type: EnemyType, spawnPt: Point): void {
     const cfg = ENEMY_CONFIGS[type];
     const angle = Math.atan2(NAP_ZONE.y - spawnPt.y, NAP_ZONE.x - spawnPt.x);
+    const hpMult = type === "fish" ? 1 : waveEnemyHpMultiplier(this.wave);
+    const scaledMaxHp = Math.round(cfg.maxHp * hpMult);
+    const speedScale = type === "fish" ? 1 : waveEnemySpeedMultiplier(this.wave);
     this.enemies.push({
       id: `enemy-${this.nextEntityId++}`,
       type,
       x: spawnPt.x,
       y: spawnPt.y,
       angle,
-      hp: cfg.maxHp,
-      maxHp: cfg.maxHp,
+      hp: scaledMaxHp,
+      maxHp: scaledMaxHp,
       hitFlash: 0,
       slowed: false,
-      springTimer: 1.4 + Math.random() * 0.6,
+      springTimer: 1.0 + Math.random() * 0.55,
       springPhase: "walk",
       springPhaseTimer: 0,
       hopStartX: spawnPt.x,
@@ -671,9 +677,10 @@ export class GameEngine {
       hopTargetY: spawnPt.y,
       hopLift: 0,
       compressAmt: 0,
-      lungeTimer: 3.0,
+      lungeTimer: 2.2,
       lungeBoost: 0,
-      spawnedHalfHpCrinkles: false,
+      bossSwarmStage: 0,
+      speedScale,
     });
   }
 
@@ -708,7 +715,7 @@ export class GameEngine {
 
       if (e.type === "spring") {
         if (e.springPhase === "walk") {
-          const step = cfg.speed * speedMult * dt;
+          const step = cfg.speed * e.speedScale * speedMult * dt;
           e.x += dirX * step;
           e.y += dirY * step;
           e.springTimer -= dt;
@@ -716,19 +723,19 @@ export class GameEngine {
           e.hopLift = 0;
           if (e.springTimer <= 0) {
             e.springPhase = "compress";
-            e.springPhaseTimer = 0.25;
+            e.springPhaseTimer = 0.22;
           }
         } else if (e.springPhase === "compress") {
           e.springPhaseTimer -= dt;
-          e.compressAmt = Math.min(1, 1 - e.springPhaseTimer / 0.25);
+          e.compressAmt = Math.min(1, 1 - e.springPhaseTimer / 0.22);
           if (e.springPhaseTimer <= 0) {
             e.springPhase = "hop";
-            e.springPhaseTimer = 0.28;
+            e.springPhaseTimer = 0.25;
             e.hopStartX = e.x;
             e.hopStartY = e.y;
             const hopDist = Math.min(
               distToCenter,
-              42 * (0.7 + 0.3 * speedMult)
+              48 * (0.72 + 0.28 * speedMult)
             );
             e.hopTargetX = e.x + dirX * hopDist;
             e.hopTargetY = e.y + dirY * hopDist;
@@ -737,13 +744,13 @@ export class GameEngine {
           }
         } else if (e.springPhase === "hop") {
           e.springPhaseTimer -= dt;
-          const t = Math.min(1, 1 - e.springPhaseTimer / 0.28);
+          const t = Math.min(1, 1 - e.springPhaseTimer / 0.25);
           e.x = e.hopStartX + (e.hopTargetX - e.hopStartX) * t;
           e.y = e.hopStartY + (e.hopTargetY - e.hopStartY) * t;
           e.hopLift = Math.sin(t * Math.PI);
           if (e.springPhaseTimer <= 0) {
             e.springPhase = "walk";
-            e.springTimer = 2.2;
+            e.springTimer = 1.7;
             e.hopLift = 0;
           }
         }
@@ -752,17 +759,17 @@ export class GameEngine {
         e.lungeTimer -= dt;
         if (e.lungeTimer <= 0) {
           e.lungeBoost = 1;
-          e.lungeTimer = 3.4;
+          e.lungeTimer = 2.4;
         }
         if (e.lungeBoost > 0) {
-          e.lungeBoost = Math.max(0, e.lungeBoost - dt * 2.2);
+          e.lungeBoost = Math.max(0, e.lungeBoost - dt * 2.0);
         }
-        const lungeMult = 1 + e.lungeBoost * 2.1;
-        const step = cfg.speed * speedMult * lungeMult * dt;
+        const lungeMult = 1 + e.lungeBoost * 2.4;
+        const step = cfg.speed * e.speedScale * speedMult * lungeMult * dt;
         e.x += dirX * step;
         e.y += dirY * step;
       } else {
-        const step = cfg.speed * speedMult * dt;
+        const step = cfg.speed * e.speedScale * speedMult * dt;
         e.x += dirX * step;
         e.y += dirY * step;
       }
@@ -935,21 +942,29 @@ export class GameEngine {
     enemy.hp -= amount;
     enemy.hitFlash = 1;
 
-    // Wave 10 Boss spawns 5 Crinkle Balls at 50% HP around its position
-    if (
-      enemy.type === "fish" &&
-      !enemy.spawnedHalfHpCrinkles &&
-      enemy.hp > 0 &&
-      enemy.hp <= enemy.maxHp * 0.5
-    ) {
-      enemy.spawnedHalfHpCrinkles = true;
-      this.spawnText(enemy.x, enemy.y - 30, "CRINKLE SWARM!", PALETTE.crinklePink);
-      for (let k = 0; k < 5; k++) {
-        const a = (k / 5) * Math.PI * 2;
-        this.spawnEnemy("crinkle", {
-          x: enemy.x + Math.cos(a) * 18,
-          y: enemy.y + Math.sin(a) * 18,
-        });
+    // Wave 10 Boss spawns two Crinkle swarms: 6 at 70% HP and 6 more at 35% HP
+    if (enemy.type === "fish" && enemy.hp > 0) {
+      const hpRatio = enemy.hp / enemy.maxHp;
+      if (enemy.bossSwarmStage === 0 && hpRatio <= 0.7) {
+        enemy.bossSwarmStage = 1;
+        this.spawnText(enemy.x, enemy.y - 30, "CRINKLE SWARM!", PALETTE.crinklePink);
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          this.spawnEnemy("crinkle", {
+            x: enemy.x + Math.cos(a) * 20,
+            y: enemy.y + Math.sin(a) * 20,
+          });
+        }
+      } else if (enemy.bossSwarmStage === 1 && hpRatio <= 0.35) {
+        enemy.bossSwarmStage = 2;
+        this.spawnText(enemy.x, enemy.y - 30, "FINAL SWARM!", PALETTE.laserCrimson);
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2 + 0.3;
+          this.spawnEnemy("crinkle", {
+            x: enemy.x + Math.cos(a) * 22,
+            y: enemy.y + Math.sin(a) * 22,
+          });
+        }
       }
     }
 

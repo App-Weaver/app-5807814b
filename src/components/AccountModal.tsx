@@ -372,7 +372,7 @@ export function AccountModal({
                         {r.toys_defeated} toys
                       </span>
                       <span className="tabular-nums opacity-75">
-                        HP {r.remaining_hp}/10
+                        HP {r.remaining_hp}/8
                       </span>
                     </li>
                   ))}

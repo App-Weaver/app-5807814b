@@ -1,14 +1,14 @@
 export const LOGICAL_WIDTH = 390;
 export const LOGICAL_HEIGHT = 700;
 
-export const INITIAL_TREATS = 120;
-export const INITIAL_LIVES = 10;
+export const INITIAL_TREATS = 100;
+export const INITIAL_LIVES = 8;
 export const TOTAL_WAVES = 10;
-export const SELL_REFUND_RATIO = 0.7;
+export const SELL_REFUND_RATIO = 0.65;
 
-export const LASER_COOLDOWN = 20; // seconds
-export const LASER_DURATION = 4; // seconds
-export const LASER_FOCUS_RADIUS = 60; // logical px
+export const LASER_COOLDOWN = 24; // seconds
+export const LASER_DURATION = 3.5; // seconds
+export const LASER_FOCUS_RADIUS = 56; // logical px
 export const LASER_SPEED_BONUS = 1.3; // +30% attack speed
 
 export const AUTO_WAVE_DELAY = 9; // seconds between waves (optional auto-start)
@@ -78,11 +78,11 @@ export const TOWER_CONFIGS: Record<TowerType, TowerConfig> = {
     subtitle: "Swatter",
     role: "All-Rounder",
     baseCost: 50,
-    upgradeCosts: [Math.round(50 * 0.75), Math.round(50 * 1.25)], // 38, 63
+    upgradeCosts: [Math.round(50 * 0.8), Math.round(50 * 1.35)], // 40, 68
     tiers: [
-      { damage: 14, cooldown: 0.55, range: 104 },
-      { damage: 20, cooldown: 0.48, range: 114 },
-      { damage: 29, cooldown: 0.41, range: 124 },
+      { damage: 14, cooldown: 0.56, range: 88 },
+      { damage: 20, cooldown: 0.49, range: 95 },
+      { damage: 28, cooldown: 0.43, range: 102 },
     ],
     description: "Fast single-target paw swipes.",
   },
@@ -92,11 +92,11 @@ export const TOWER_CONFIGS: Record<TowerType, TowerConfig> = {
     subtitle: "Pusher",
     role: "AoE Splash",
     baseCost: 80,
-    upgradeCosts: [Math.round(80 * 0.75), Math.round(80 * 1.25)], // 60, 100
+    upgradeCosts: [Math.round(80 * 0.8), Math.round(80 * 1.35)], // 64, 108
     tiers: [
-      { damage: 18, cooldown: 1.25, range: 114, splashRadius: 46 },
-      { damage: 27, cooldown: 1.15, range: 124, splashRadius: 56 },
-      { damage: 40, cooldown: 1.05, range: 134, splashRadius: 68 },
+      { damage: 17, cooldown: 1.3, range: 98, splashRadius: 40 },
+      { damage: 25, cooldown: 1.2, range: 106, splashRadius: 48 },
+      { damage: 37, cooldown: 1.1, range: 114, splashRadius: 56 },
     ],
     description: "Bats a rolling marble for splash damage.",
   },
@@ -106,11 +106,11 @@ export const TOWER_CONFIGS: Record<TowerType, TowerConfig> = {
     subtitle: "Loaf",
     role: "Slow Aura",
     baseCost: 70,
-    upgradeCosts: [Math.round(70 * 0.75), Math.round(70 * 1.25)], // 53, 88
+    upgradeCosts: [Math.round(70 * 0.8), Math.round(70 * 1.35)], // 56, 95
     tiers: [
-      { damage: 0, cooldown: 0, range: 108, slowFactor: 0.35 },
-      { damage: 0, cooldown: 0, range: 122, slowFactor: 0.42 },
-      { damage: 0, cooldown: 0, range: 138, slowFactor: 0.5 },
+      { damage: 0, cooldown: 0, range: 92, slowFactor: 0.32 },
+      { damage: 0, cooldown: 0, range: 104, slowFactor: 0.39 },
+      { damage: 0, cooldown: 0, range: 116, slowFactor: 0.46 },
     ],
     description: "Pulsing loaf aura slows nearby toys.",
   },
@@ -120,11 +120,11 @@ export const TOWER_CONFIGS: Record<TowerType, TowerConfig> = {
     subtitle: "Pouncer",
     role: "Sniper",
     baseCost: 110,
-    upgradeCosts: [Math.round(110 * 0.75), Math.round(110 * 1.25)], // 83, 138
+    upgradeCosts: [Math.round(110 * 0.8), Math.round(110 * 1.35)], // 88, 149
     tiers: [
-      { damage: 55, cooldown: 2.1, range: 168 },
-      { damage: 88, cooldown: 1.85, range: 182 },
-      { damage: 138, cooldown: 1.6, range: 198 },
+      { damage: 52, cooldown: 2.2, range: 150 },
+      { damage: 84, cooldown: 1.95, range: 162 },
+      { damage: 132, cooldown: 1.7, range: 176 },
     ],
     description: "Long-range pounce targeting highest-HP toys.",
   },
@@ -148,9 +148,9 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     type: "mouse",
     name: "Wind-Up Mouse",
     archetype: "Standard",
-    maxHp: 40,
-    speed: 30,
-    treats: 8,
+    maxHp: 52,
+    speed: 44,
+    treats: 6,
     cushionDamage: 1,
     radius: 13,
   },
@@ -158,9 +158,9 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     type: "crinkle",
     name: "Crinkle Ball",
     archetype: "Swarm",
-    maxHp: 18,
-    speed: 48,
-    treats: 4,
+    maxHp: 26,
+    speed: 66,
+    treats: 3,
     cushionDamage: 1,
     radius: 10,
   },
@@ -168,9 +168,9 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     type: "spring",
     name: "Plastic Spring",
     archetype: "Sprinter",
-    maxHp: 34,
-    speed: 32,
-    treats: 9,
+    maxHp: 48,
+    speed: 45,
+    treats: 7,
     cushionDamage: 1,
     radius: 12,
   },
@@ -178,20 +178,20 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     type: "banana",
     name: "Catnip Banana",
     archetype: "Tank",
-    maxHp: 195,
-    speed: 20,
-    treats: 20,
-    cushionDamage: 1,
+    maxHp: 290,
+    speed: 28,
+    treats: 14,
+    cushionDamage: 2,
     radius: 17,
   },
   fish: {
     type: "fish",
     name: "Motorized Flopping Fish",
     archetype: "Wave 10 Boss",
-    maxHp: 1450,
-    speed: 17,
+    maxHp: 2600,
+    speed: 23,
     treats: 100,
-    cushionDamage: 5,
+    cushionDamage: 6,
     radius: 23,
   },
 };
@@ -213,126 +213,138 @@ export const WAVE_SCHEDULE: WaveDefinition[] = [
   {
     wave: 1,
     label: "5 Wind-Up Mice",
-    groups: [{ type: "mouse", count: 5, interval: 1.55, delayBefore: 0.4 }],
+    groups: [{ type: "mouse", count: 5, interval: 1.4, delayBefore: 0.35 }],
   },
   {
     wave: 2,
-    label: "9 Mice + 5 Crinkle Balls",
+    label: "11 Mice + 8 Crinkles + 2 Springs",
     groups: [
-      { type: "mouse", count: 5, interval: 1.05, delayBefore: 0.25 },
-      { type: "crinkle", count: 5, interval: 0.28, delayBefore: 1.0 },
-      { type: "mouse", count: 4, interval: 0.9, delayBefore: 1.0 },
+      { type: "mouse", count: 6, interval: 0.82, delayBefore: 0.2 },
+      { type: "crinkle", count: 8, interval: 0.22, delayBefore: 0.75 },
+      { type: "spring", count: 2, interval: 0.9, delayBefore: 0.75 },
+      { type: "mouse", count: 5, interval: 0.7, delayBefore: 0.7 },
     ],
   },
   {
     wave: 3,
-    label: "3×7 Crinkle Packs + 10 Mice + 3 Springs",
+    label: "3×8 Crinkles + 12 Mice + 5 Springs + 1 Banana",
     groups: [
-      { type: "crinkle", count: 7, interval: 0.2, delayBefore: 0.2 },
-      { type: "mouse", count: 5, interval: 0.65, delayBefore: 0.7 },
-      { type: "crinkle", count: 7, interval: 0.19, delayBefore: 0.75 },
-      { type: "spring", count: 3, interval: 0.85, delayBefore: 0.8 },
-      { type: "mouse", count: 5, interval: 0.6, delayBefore: 0.7 },
-      { type: "crinkle", count: 7, interval: 0.18, delayBefore: 0.7 },
+      { type: "crinkle", count: 8, interval: 0.17, delayBefore: 0.2 },
+      { type: "banana", count: 1, interval: 1.0, delayBefore: 0.5 },
+      { type: "mouse", count: 6, interval: 0.5, delayBefore: 0.5 },
+      { type: "crinkle", count: 8, interval: 0.16, delayBefore: 0.55 },
+      { type: "spring", count: 5, interval: 0.68, delayBefore: 0.55 },
+      { type: "mouse", count: 6, interval: 0.46, delayBefore: 0.5 },
+      { type: "crinkle", count: 8, interval: 0.15, delayBefore: 0.55 },
     ],
   },
   {
     wave: 4,
-    label: "10 Springs + 10 Mice + 2 Bananas",
+    label: "12 Springs + 12 Mice + 3 Bananas + 10 Crinkles",
     groups: [
       { type: "banana", count: 1, interval: 1.0, delayBefore: 0.2 },
-      { type: "mouse", count: 5, interval: 0.55, delayBefore: 0.6 },
-      { type: "spring", count: 5, interval: 0.75, delayBefore: 0.7 },
-      { type: "banana", count: 1, interval: 1.0, delayBefore: 0.9 },
-      { type: "spring", count: 5, interval: 0.7, delayBefore: 0.65 },
-      { type: "mouse", count: 5, interval: 0.5, delayBefore: 0.6 },
+      { type: "spring", count: 6, interval: 0.58, delayBefore: 0.45 },
+      { type: "crinkle", count: 10, interval: 0.15, delayBefore: 0.5 },
+      { type: "banana", count: 2, interval: 1.15, delayBefore: 0.6 },
+      { type: "mouse", count: 6, interval: 0.42, delayBefore: 0.45 },
+      { type: "spring", count: 6, interval: 0.52, delayBefore: 0.5 },
+      { type: "mouse", count: 6, interval: 0.4, delayBefore: 0.45 },
     ],
   },
   {
     wave: 5,
-    label: "4 Bananas + 12 Mice + 2×8 Crinkles",
+    label: "5 Bananas + 14 Mice + 3×9 Crinkles + 6 Springs",
     groups: [
-      { type: "banana", count: 2, interval: 1.4, delayBefore: 0.2 },
-      { type: "crinkle", count: 8, interval: 0.18, delayBefore: 0.65 },
-      { type: "mouse", count: 6, interval: 0.48, delayBefore: 0.6 },
-      { type: "banana", count: 2, interval: 1.35, delayBefore: 0.8 },
-      { type: "crinkle", count: 8, interval: 0.17, delayBefore: 0.6 },
-      { type: "mouse", count: 6, interval: 0.45, delayBefore: 0.55 },
+      { type: "banana", count: 2, interval: 1.1, delayBefore: 0.2 },
+      { type: "crinkle", count: 9, interval: 0.15, delayBefore: 0.45 },
+      { type: "spring", count: 6, interval: 0.52, delayBefore: 0.45 },
+      { type: "mouse", count: 7, interval: 0.38, delayBefore: 0.45 },
+      { type: "banana", count: 3, interval: 1.05, delayBefore: 0.55 },
+      { type: "crinkle", count: 18, interval: 0.14, delayBefore: 0.45 },
+      { type: "mouse", count: 7, interval: 0.36, delayBefore: 0.45 },
     ],
   },
   {
     wave: 6,
-    label: "4×8 Crinkles + 12 Springs + 3 Bananas",
+    label: "4×10 Crinkles + 16 Springs + 5 Bananas",
     groups: [
-      { type: "crinkle", count: 8, interval: 0.16, delayBefore: 0.2 },
-      { type: "banana", count: 1, interval: 1.0, delayBefore: 0.6 },
-      { type: "spring", count: 6, interval: 0.62, delayBefore: 0.6 },
-      { type: "crinkle", count: 8, interval: 0.16, delayBefore: 0.65 },
-      { type: "banana", count: 2, interval: 1.3, delayBefore: 0.7 },
-      { type: "spring", count: 6, interval: 0.58, delayBefore: 0.55 },
-      { type: "crinkle", count: 16, interval: 0.15, delayBefore: 0.65 },
+      { type: "crinkle", count: 10, interval: 0.14, delayBefore: 0.2 },
+      { type: "banana", count: 2, interval: 1.0, delayBefore: 0.45 },
+      { type: "spring", count: 8, interval: 0.48, delayBefore: 0.45 },
+      { type: "crinkle", count: 10, interval: 0.13, delayBefore: 0.5 },
+      { type: "banana", count: 3, interval: 0.95, delayBefore: 0.5 },
+      { type: "spring", count: 8, interval: 0.44, delayBefore: 0.45 },
+      { type: "crinkle", count: 20, interval: 0.13, delayBefore: 0.5 },
     ],
   },
   {
     wave: 7,
-    label: "6 Bananas + 3×9 Crinkles + 10 Springs",
+    label: "8 Bananas + 4×10 Crinkles + 14 Springs",
     groups: [
-      { type: "banana", count: 2, interval: 1.3, delayBefore: 0.2 },
-      { type: "crinkle", count: 9, interval: 0.15, delayBefore: 0.55 },
-      { type: "spring", count: 5, interval: 0.58, delayBefore: 0.6 },
-      { type: "banana", count: 2, interval: 1.25, delayBefore: 0.65 },
-      { type: "crinkle", count: 9, interval: 0.15, delayBefore: 0.55 },
-      { type: "banana", count: 2, interval: 1.2, delayBefore: 0.65 },
-      { type: "spring", count: 5, interval: 0.54, delayBefore: 0.5 },
-      { type: "crinkle", count: 9, interval: 0.14, delayBefore: 0.55 },
+      { type: "banana", count: 3, interval: 0.95, delayBefore: 0.2 },
+      { type: "crinkle", count: 10, interval: 0.13, delayBefore: 0.4 },
+      { type: "spring", count: 7, interval: 0.45, delayBefore: 0.45 },
+      { type: "banana", count: 3, interval: 0.9, delayBefore: 0.5 },
+      { type: "crinkle", count: 10, interval: 0.12, delayBefore: 0.4 },
+      { type: "banana", count: 2, interval: 0.9, delayBefore: 0.45 },
+      { type: "spring", count: 7, interval: 0.42, delayBefore: 0.4 },
+      { type: "crinkle", count: 20, interval: 0.12, delayBefore: 0.4 },
     ],
   },
   {
     wave: 8,
-    label: "16 Springs + 6 Bananas + 3×9 Crinkles",
+    label: "20 Springs + 8 Bananas + 4×11 Crinkles",
     groups: [
-      { type: "banana", count: 2, interval: 1.2, delayBefore: 0.2 },
-      { type: "spring", count: 8, interval: 0.52, delayBefore: 0.5 },
-      { type: "crinkle", count: 9, interval: 0.14, delayBefore: 0.55 },
-      { type: "banana", count: 2, interval: 1.15, delayBefore: 0.6 },
-      { type: "spring", count: 8, interval: 0.48, delayBefore: 0.5 },
-      { type: "banana", count: 2, interval: 1.1, delayBefore: 0.6 },
-      { type: "crinkle", count: 18, interval: 0.14, delayBefore: 0.5 },
+      { type: "banana", count: 3, interval: 0.9, delayBefore: 0.2 },
+      { type: "spring", count: 10, interval: 0.42, delayBefore: 0.4 },
+      { type: "crinkle", count: 11, interval: 0.12, delayBefore: 0.4 },
+      { type: "banana", count: 3, interval: 0.85, delayBefore: 0.45 },
+      { type: "spring", count: 10, interval: 0.38, delayBefore: 0.4 },
+      { type: "banana", count: 2, interval: 0.85, delayBefore: 0.45 },
+      { type: "crinkle", count: 33, interval: 0.11, delayBefore: 0.4 },
     ],
   },
   {
     wave: 9,
-    label: "8 Bananas + 18 Springs + 4×10 Crinkles",
+    label: "10 Bananas + 22 Springs + 5×11 Crinkles",
     groups: [
-      { type: "banana", count: 3, interval: 1.1, delayBefore: 0.2 },
-      { type: "crinkle", count: 10, interval: 0.14, delayBefore: 0.5 },
-      { type: "spring", count: 9, interval: 0.46, delayBefore: 0.5 },
-      { type: "banana", count: 3, interval: 1.05, delayBefore: 0.55 },
-      { type: "crinkle", count: 10, interval: 0.13, delayBefore: 0.45 },
-      { type: "spring", count: 9, interval: 0.44, delayBefore: 0.5 },
-      { type: "banana", count: 2, interval: 1.0, delayBefore: 0.5 },
-      { type: "crinkle", count: 20, interval: 0.13, delayBefore: 0.45 },
+      { type: "banana", count: 4, interval: 0.85, delayBefore: 0.2 },
+      { type: "crinkle", count: 11, interval: 0.11, delayBefore: 0.35 },
+      { type: "spring", count: 11, interval: 0.38, delayBefore: 0.4 },
+      { type: "banana", count: 3, interval: 0.8, delayBefore: 0.4 },
+      { type: "crinkle", count: 22, interval: 0.11, delayBefore: 0.35 },
+      { type: "spring", count: 11, interval: 0.36, delayBefore: 0.4 },
+      { type: "banana", count: 3, interval: 0.8, delayBefore: 0.4 },
+      { type: "crinkle", count: 22, interval: 0.11, delayBefore: 0.35 },
     ],
   },
   {
     wave: 10,
-    label: "BOSS: Flopping Fish + Heavy Escort",
+    label: "BOSS: Flopping Fish + Full Siege",
     groups: [
-      { type: "crinkle", count: 10, interval: 0.15, delayBefore: 0.2 },
-      { type: "banana", count: 2, interval: 1.1, delayBefore: 0.6 },
-      { type: "spring", count: 6, interval: 0.5, delayBefore: 0.55 },
-      { type: "fish", count: 1, interval: 1.0, delayBefore: 0.9 },
-      { type: "banana", count: 3, interval: 1.15, delayBefore: 0.7 },
-      { type: "crinkle", count: 12, interval: 0.14, delayBefore: 0.6 },
-      { type: "spring", count: 6, interval: 0.48, delayBefore: 0.6 },
-      { type: "banana", count: 2, interval: 1.0, delayBefore: 0.65 },
-      { type: "crinkle", count: 10, interval: 0.13, delayBefore: 0.5 },
+      { type: "crinkle", count: 14, interval: 0.12, delayBefore: 0.2 },
+      { type: "banana", count: 3, interval: 0.85, delayBefore: 0.4 },
+      { type: "spring", count: 8, interval: 0.4, delayBefore: 0.4 },
+      { type: "fish", count: 1, interval: 1.0, delayBefore: 0.6 },
+      { type: "banana", count: 4, interval: 0.85, delayBefore: 0.5 },
+      { type: "crinkle", count: 16, interval: 0.11, delayBefore: 0.4 },
+      { type: "spring", count: 10, interval: 0.36, delayBefore: 0.4 },
+      { type: "banana", count: 3, interval: 0.8, delayBefore: 0.45 },
+      { type: "crinkle", count: 16, interval: 0.11, delayBefore: 0.4 },
     ],
   },
 ];
 
 export function waveClearBonus(wave: number): number {
-  return 20 + wave * 5;
+  return 15 + wave * 4;
+}
+
+export function waveEnemyHpMultiplier(wave: number): number {
+  return 1 + Math.max(0, wave - 1) * 0.12;
+}
+
+export function waveEnemySpeedMultiplier(wave: number): number {
+  return 1 + Math.max(0, wave - 1) * 0.04;
 }
 
 export interface PadSlot {
