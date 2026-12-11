@@ -76,7 +76,7 @@ export async function POST(request: Request) {
   const data = (body ?? {}) as Record<string, unknown>;
   const waveReached = Math.max(0, Math.min(10, Math.floor(Number(data.waveReached) || 0)));
   const victory = Boolean(data.victory);
-  const remainingHp = Math.max(0, Math.min(10, Math.floor(Number(data.remainingHp) || 0)));
+  const remainingHp = Math.max(0, Math.min(12, Math.floor(Number(data.remainingHp) || 0)));
   const treatsEarned = Math.max(0, Math.min(100000, Math.floor(Number(data.treatsEarned) || 0)));
   const toysDefeated = Math.max(0, Math.min(10000, Math.floor(Number(data.toysDefeated) || 0)));
   const towerSummary =

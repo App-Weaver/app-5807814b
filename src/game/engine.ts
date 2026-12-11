@@ -1,6 +1,9 @@
 import { SoundEngine } from "./audio";
 import {
   AUTO_WAVE_DELAY,
+  DEFAULT_DIFFICULTY,
+  DIFFICULTY_PRESETS,
+  DifficultyLevel,
   ENEMY_CONFIGS,
   EnemyType,
   GRID_CONFIG,
@@ -35,6 +38,7 @@ import {
 import { drawCatTower, drawToyEnemy } from "./sprites";
 
 const BEST_WAVE_STORAGE_KEY = "tbj_best_wave_v1";
+const DIFFICULTY_STORAGE_KEY = "tbj_difficulty_v1";
 
 export type GamePhase = "ready" | "playing" | "victory" | "defeat";
 
@@ -78,6 +82,8 @@ export interface HudSnapshot {
   paused: boolean;
   muted: boolean;
   bestWave: number;
+  difficulty: DifficultyLevel;
+  difficultyLabel: string;
   laserActive: boolean;
   laserRemaining: number;
   laserCooldownRemaining: number;
@@ -196,6 +202,8 @@ export class GameEngine {
   private speedMultiplier: 1 | 2 = 1;
   private paused: boolean = false;
   private bestWave: number = 0;
+  private difficulty: DifficultyLevel = DEFAULT_DIFFICULTY;
+  private maxLives: number = INITIAL_LIVES;
 
   // Laser Pointer state
   private laserActive: boolean = false;
@@ -232,7 +240,50 @@ export class GameEngine {
     this.sound = new SoundEngine();
 
     this.loadBestWave();
+    this.loadDifficulty();
+    this.applyDifficultyStartingValues();
     this.setupCanvasResources();
+    this.emitSnapshot(true);
+  }
+
+  private loadDifficulty(): void {
+    if (typeof window === "undefined") return;
+    try {
+      const saved = Number(window.localStorage.getItem(DIFFICULTY_STORAGE_KEY) || "");
+      if (saved >= 1 && saved <= 5 && Number.isInteger(saved)) {
+        this.difficulty = saved as DifficultyLevel;
+      }
+    } catch {
+      this.difficulty = DEFAULT_DIFFICULTY;
+    }
+  }
+
+  private saveDifficulty(level: DifficultyLevel): void {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(DIFFICULTY_STORAGE_KEY, String(level));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  private applyDifficultyStartingValues(): void {
+    const preset = DIFFICULTY_PRESETS[this.difficulty];
+    this.treats = preset.startingTreats;
+    this.totalTreatsEarned = preset.startingTreats;
+    this.lives = preset.startingLives;
+    this.maxLives = preset.startingLives;
+  }
+
+  public setDifficulty(level: DifficultyLevel): void {
+    const clamped = Math.max(1, Math.min(5, Math.round(level))) as DifficultyLevel;
+    this.difficulty = clamped;
+    this.saveDifficulty(clamped);
+
+    // If the run hasn't started yet and no cats have been placed, update starting Treats & HP live
+    if (this.phase === "ready" && this.wave === 0 && this.towers.length === 0) {
+      this.applyDifficultyStartingValues();
+    }
     this.emitSnapshot(true);
   }
 
@@ -300,10 +351,8 @@ export class GameEngine {
     this.waveElapsed = 0;
     this.autoWaveCountdown = null;
 
-    this.treats = INITIAL_TREATS;
-    this.totalTreatsEarned = INITIAL_TREATS;
+    this.applyDifficultyStartingValues();
     this.toysDefeated = 0;
-    this.lives = INITIAL_LIVES;
     this.paused = false;
 
     this.laserActive = false;
@@ -654,10 +703,12 @@ export class GameEngine {
 
   private spawnEnemy(type: EnemyType, spawnPt: Point): void {
     const cfg = ENEMY_CONFIGS[type];
+    const preset = DIFFICULTY_PRESETS[this.difficulty];
     const angle = Math.atan2(NAP_ZONE.y - spawnPt.y, NAP_ZONE.x - spawnPt.x);
-    const hpMult = type === "fish" ? 1 : waveEnemyHpMultiplier(this.wave);
-    const scaledMaxHp = Math.round(cfg.maxHp * hpMult);
-    const speedScale = type === "fish" ? 1 : waveEnemySpeedMultiplier(this.wave);
+    const waveHpMult = type === "fish" ? 1 : waveEnemyHpMultiplier(this.wave);
+    const scaledMaxHp = Math.max(1, Math.round(cfg.maxHp * waveHpMult * preset.enemyHpMult));
+    const waveSpeedMult = type === "fish" ? 1 : waveEnemySpeedMultiplier(this.wave);
+    const speedScale = waveSpeedMult * preset.enemySpeedMult;
     this.enemies.push({
       id: `enemy-${this.nextEntityId++}`,
       type,
@@ -1396,6 +1447,7 @@ export class GameEngine {
       this.paused ? 1 : 0,
       this.sound.isMuted() ? 1 : 0,
       this.bestWave,
+      this.difficulty,
       this.laserActive ? 1 : 0,
       laserRemRounded,
       laserCdRounded,
@@ -1422,11 +1474,13 @@ export class GameEngine {
       autoWaveEnabled: this.autoWaveEnabled,
       treats: this.treats,
       lives: this.lives,
-      maxLives: INITIAL_LIVES,
+      maxLives: this.maxLives,
       speedMultiplier: this.speedMultiplier,
       paused: this.paused,
       muted: this.sound.isMuted(),
       bestWave: this.bestWave,
+      difficulty: this.difficulty,
+      difficultyLabel: DIFFICULTY_PRESETS[this.difficulty].label,
       laserActive: this.laserActive,
       laserRemaining: laserRemRounded,
       laserCooldownRemaining: laserCdRounded,

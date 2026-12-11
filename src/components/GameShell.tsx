@@ -1,11 +1,19 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { INITIAL_LIVES, INITIAL_TREATS, TOTAL_WAVES } from "@/game/config";
+import {
+  DEFAULT_DIFFICULTY,
+  DIFFICULTY_PRESETS,
+  INITIAL_LIVES,
+  INITIAL_TREATS,
+  TOTAL_WAVES,
+  type DifficultyLevel,
+} from "@/game/config";
 import { GameEngine, type HudSnapshot } from "@/game/engine";
 import { authClient } from "@/lib/auth-client";
 import { AccountModal } from "./AccountModal";
 import { BuildDrawer } from "./BuildDrawer";
+import { DifficultySlider } from "./DifficultySlider";
 import { EndModal } from "./EndModal";
 import { HudTop } from "./HudTop";
 import { LaserButton } from "./LaserButton";
@@ -38,6 +46,8 @@ const DEFAULT_HUD: HudSnapshot = {
   paused: false,
   muted: false,
   bestWave: 0,
+  difficulty: DEFAULT_DIFFICULTY,
+  difficultyLabel: DIFFICULTY_PRESETS[DEFAULT_DIFFICULTY].label,
   laserActive: false,
   laserRemaining: 0,
   laserCooldownRemaining: 0,
@@ -190,14 +200,20 @@ export function GameShell({ initialUser, initialDebugSprites }: GameShellProps) 
           onOpenAccount={() => setAccountOpen(true)}
         />
 
-        {/* Subtle Initial Onboarding Tip before Wave 1 */}
+        {/* Pre-Wave-1 Difficulty Picker & Onboarding Tip */}
         {hud.phase === "ready" &&
           hud.wave === 0 &&
           !hud.selectedPadId &&
           !hud.selectedTower && (
-            <div className="riso-fade-in pointer-events-none absolute inset-x-4 top-16 z-10 flex justify-center">
-              <div className="rounded-xl border-2 border-[#2B2344] bg-[#F4EFE6]/95 px-3 py-1.5 text-center text-[11px] font-extrabold text-[#2B2344] shadow-[2px_2px_0_#2B2344]">
-                Tap any rug tile to place a cat & defend the center Nap Zone · Best: W{hud.bestWave}/10
+            <div className="riso-fade-in pointer-events-none absolute inset-x-3 top-14 z-10">
+              <div className="pointer-events-auto">
+                <DifficultySlider
+                  difficulty={hud.difficulty}
+                  onChange={(level: DifficultyLevel) =>
+                    engineRef.current?.setDifficulty(level)
+                  }
+                  hint={`Tap any rug tile to place a cat · Best: W${hud.bestWave}/10`}
+                />
               </div>
             </div>
           )}
@@ -213,24 +229,34 @@ export function GameShell({ initialUser, initialDebugSprites }: GameShellProps) 
 
         {/* Paused Overlay */}
         {hud.paused && hud.phase !== "victory" && hud.phase !== "defeat" && (
-          <div className="riso-fade-in absolute inset-0 z-30 flex items-center justify-center bg-[#2B2344]/45 backdrop-blur-xs">
-            <div className="riso-pop-in rounded-3xl border-2 border-[#2B2344] bg-[#F4EFE6] px-6 py-5 text-center shadow-[5px_5px_0_#2B2344]">
+          <div className="riso-fade-in absolute inset-0 z-30 flex items-center justify-center bg-[#2B2344]/45 p-4 backdrop-blur-xs">
+            <div className="riso-pop-in w-full max-w-[320px] rounded-3xl border-2 border-[#2B2344] bg-[#F4EFE6] px-5 py-5 text-center shadow-[5px_5px_0_#2B2344]">
               <h2 className="text-lg font-black text-[#2B2344]">Catnap Paused</h2>
-              <p className="mt-1 text-xs font-semibold text-[#2B2344]/75">
+              <p className="mt-0.5 text-xs font-semibold text-[#2B2344]/75">
                 Wave {Math.max(1, hud.wave)}/{hud.totalWaves} · Best W{hud.bestWave}
               </p>
-              <div className="mt-4 flex gap-2">
+              <div className="mt-3 text-left">
+                <DifficultySlider
+                  compact
+                  difficulty={hud.difficulty}
+                  onChange={(level: DifficultyLevel) =>
+                    engineRef.current?.setDifficulty(level)
+                  }
+                  hint="New wave spawns scale immediately; Restart applies starting Treats & HP."
+                />
+              </div>
+              <div className="mt-4 flex justify-center gap-2">
                 <button
                   type="button"
                   onClick={() => engineRef.current?.togglePause()}
-                  className="riso-press rounded-xl border-2 border-[#2B2344] bg-[#1AB5A3] px-4 py-2 text-xs font-black text-[#2B2344] shadow-[2px_2px_0_#2B2344]"
+                  className="riso-press flex-1 rounded-xl border-2 border-[#2B2344] bg-[#1AB5A3] px-4 py-2 text-xs font-black text-[#2B2344] shadow-[2px_2px_0_#2B2344]"
                 >
                   Resume
                 </button>
                 <button
                   type="button"
                   onClick={() => engineRef.current?.reset()}
-                  className="riso-press rounded-xl border-2 border-[#2B2344] bg-[#E7DEC8] px-4 py-2 text-xs font-black text-[#2B2344] shadow-[2px_2px_0_#2B2344]"
+                  className="riso-press flex-1 rounded-xl border-2 border-[#2B2344] bg-[#E7DEC8] px-4 py-2 text-xs font-black text-[#2B2344] shadow-[2px_2px_0_#2B2344]"
                 >
                   Restart
                 </button>
@@ -276,6 +302,9 @@ export function GameShell({ initialUser, initialDebugSprites }: GameShellProps) 
             hud={hud}
             signedInUser={signedInUser}
             cloudSaveStatus={cloudSaveStatus}
+            onChangeDifficulty={(level: DifficultyLevel) =>
+              engineRef.current?.setDifficulty(level)
+            }
             onPlayAgain={() => engineRef.current?.reset()}
             onOpenAccount={() => setAccountOpen(true)}
           />

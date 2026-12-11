@@ -87,6 +87,63 @@ textarea {
   transform: translate(1.5px, 1.5px);
 }
 
+/* Tactile Risograph Difficulty Slider */
+.riso-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  border: 1.8px solid #2b2344;
+  background: linear-gradient(
+    90deg,
+    #88d44e 0%,
+    #1ab5a3 28%,
+    #e68a4c 55%,
+    #ff6b4a 78%,
+    #ff1e2d 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.riso-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2.2px solid #2b2344;
+  background: #f4efe6;
+  box-shadow: 2px 2px 0 #2b2344;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 140ms ease;
+}
+
+.riso-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+  background: #fffdf8;
+}
+
+.riso-slider::-webkit-slider-thumb:active {
+  transform: scale(0.95);
+}
+
+.riso-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2.2px solid #2b2344;
+  background: #f4efe6;
+  box-shadow: 2px 2px 0 #2b2344;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 140ms ease;
+}
+
+.riso-slider::-moz-range-thumb:hover {
+  transform: scale(1.08);
+  background: #fffdf8;
+}
+
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .riso-slide-up,
@@ -94,11 +151,16 @@ textarea {
   .riso-pop-in {
     animation: none !important;
   }
-  .riso-press {
+  .riso-press,
+  .riso-slider::-webkit-slider-thumb,
+  .riso-slider::-moz-range-thumb {
     transition: none !important;
   }
   .riso-press:hover:not(:disabled),
-  .riso-press:active:not(:disabled) {
+  .riso-press:active:not(:disabled),
+  .riso-slider::-webkit-slider-thumb:hover,
+  .riso-slider::-webkit-slider-thumb:active,
+  .riso-slider::-moz-range-thumb:hover {
     transform: none !important;
   }
   .animate-pulse {

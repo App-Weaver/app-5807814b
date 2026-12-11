@@ -6,6 +6,74 @@ export const INITIAL_LIVES = 8;
 export const TOTAL_WAVES = 10;
 export const SELL_REFUND_RATIO = 0.65;
 
+export type DifficultyLevel = 1 | 2 | 3 | 4 | 5;
+
+export interface DifficultyPreset {
+  level: DifficultyLevel;
+  label: string;
+  startingTreats: number;
+  startingLives: number;
+  enemyHpMult: number;
+  enemySpeedMult: number;
+  badgeBg: string;
+  badgeText: string;
+}
+
+export const DEFAULT_DIFFICULTY: DifficultyLevel = 3;
+
+export const DIFFICULTY_PRESETS: Record<DifficultyLevel, DifficultyPreset> = {
+  1: {
+    level: 1,
+    label: "Cozy Nap",
+    startingTreats: 130,
+    startingLives: 12,
+    enemyHpMult: 0.65,
+    enemySpeedMult: 0.78,
+    badgeBg: "#88D44E",
+    badgeText: "#2B2344",
+  },
+  2: {
+    level: 2,
+    label: "Playful",
+    startingTreats: 115,
+    startingLives: 10,
+    enemyHpMult: 0.82,
+    enemySpeedMult: 0.9,
+    badgeBg: "#1AB5A3",
+    badgeText: "#2B2344",
+  },
+  3: {
+    level: 3,
+    label: "Fierce",
+    startingTreats: 100,
+    startingLives: 8,
+    enemyHpMult: 1.0,
+    enemySpeedMult: 1.0,
+    badgeBg: "#E68A4C",
+    badgeText: "#2B2344",
+  },
+  4: {
+    level: 4,
+    label: "Chaos",
+    startingTreats: 90,
+    startingLives: 7,
+    enemyHpMult: 1.25,
+    enemySpeedMult: 1.12,
+    badgeBg: "#FF6B4A",
+    badgeText: "#FFFDF8",
+  },
+  5: {
+    level: 5,
+    label: "Cat-astrophe",
+    startingTreats: 80,
+    startingLives: 6,
+    enemyHpMult: 1.55,
+    enemySpeedMult: 1.24,
+    badgeBg: "#FF1E2D",
+    badgeText: "#FFFDF8",
+  },
+};
+
 export const LASER_COOLDOWN = 24; // seconds
 export const LASER_DURATION = 3.5; // seconds
 export const LASER_FOCUS_RADIUS = 56; // logical px

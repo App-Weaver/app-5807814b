@@ -1,12 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
+import type { DifficultyLevel } from "@/game/config";
 import type { HudSnapshot } from "@/game/engine";
+import { DifficultySlider } from "./DifficultySlider";
 
 interface EndModalProps {
   hud: HudSnapshot;
   signedInUser: { email: string; name: string | null } | null;
   cloudSaveStatus: "idle" | "saving" | "saved" | "error";
+  onChangeDifficulty: (level: DifficultyLevel) => void;
   onPlayAgain: () => void;
   onOpenAccount: () => void;
 }
@@ -15,6 +18,7 @@ export function EndModal({
   hud,
   signedInUser,
   cloudSaveStatus,
+  onChangeDifficulty,
   onPlayAgain,
   onOpenAccount,
 }: EndModalProps) {
@@ -139,6 +143,14 @@ export function EndModal({
               </button>
             </div>
           )}
+        </div>
+
+        <div className="mb-3">
+          <DifficultySlider
+            compact
+            difficulty={hud.difficulty}
+            onChange={onChangeDifficulty}
+          />
         </div>
 
         <button
