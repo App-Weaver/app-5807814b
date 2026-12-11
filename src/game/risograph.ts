@@ -1,8 +1,10 @@
 import {
+  GRID_CONFIG,
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
+  NAP_ZONE,
   PLACEMENT_PADS,
-  RAW_PATH_POINTS,
+  RUG_RECT,
 } from "./config";
 import { PALETTE } from "./palette";
 
@@ -93,7 +95,6 @@ export function createPaperGrainTile(): HTMLCanvasElement {
 
   const img = ctx.createImageData(size, size);
   const data = img.data;
-  // Deterministic PRNG for consistent riso texture
   let seed = 133742;
   const nextRand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -103,13 +104,11 @@ export function createPaperGrainTile(): HTMLCanvasElement {
   for (let i = 0; i < data.length; i += 4) {
     const r = nextRand();
     if (r > 0.56) {
-      // Subtle indigo ink speck
       data[i] = 43;
       data[i + 1] = 35;
       data[i + 2] = 68;
-      data[i + 3] = Math.floor(8 + nextRand() * 8); // ~3-6% alpha
+      data[i + 3] = Math.floor(8 + nextRand() * 8);
     } else if (r < 0.18) {
-      // Warm cream fiber speck
       data[i] = 255;
       data[i + 1] = 250;
       data[i + 2] = 240;
@@ -143,16 +142,9 @@ function traceRoundedRect(
   ctx.closePath();
 }
 
-function traceRugPolyline(ctx: CanvasRenderingContext2D): void {
-  const pts = RAW_PATH_POINTS;
-  ctx.moveTo(pts[0].x, pts[0].y);
-  for (let i = 1; i < pts.length; i++) {
-    ctx.lineTo(pts[i].x, pts[i].y);
-  }
-}
-
 /**
- * Bakes the static living room diorama once at startup onto an offscreen canvas.
+ * Bakes the static open-field living room diorama once at startup onto an offscreen canvas.
+ * Center Nap Cushion sits in the middle of a full-grid woven rug; toys enter from any outside edge.
  */
 export function bakeLivingRoomBackdrop(dpr: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
@@ -167,11 +159,11 @@ export function bakeLivingRoomBackdrop(dpr: number): HTMLCanvasElement {
   ctx.fillStyle = PALETTE.paperCream;
   ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-  // 2. Floorboards (vertical warm muted planks)
+  // 2. Floorboards around the room (open perimeter where runaway toys emerge)
   const plankWidth = 39;
   for (let x = 0; x < LOGICAL_WIDTH; x += plankWidth) {
     ctx.fillStyle = x % (plankWidth * 2) === 0 ? PALETTE.floorboards : PALETTE.paperCream;
-    ctx.globalAlpha = 0.55;
+    ctx.globalAlpha = 0.6;
     ctx.fillRect(x, 0, plankWidth, LOGICAL_HEIGHT);
     ctx.globalAlpha = 1;
 
@@ -182,7 +174,6 @@ export function bakeLivingRoomBackdrop(dpr: number): HTMLCanvasElement {
     ctx.lineTo(x, LOGICAL_HEIGHT);
     ctx.stroke();
 
-    // Plank seam joints
     const jointY = ((x * 7) % 210) + 80;
     ctx.beginPath();
     ctx.moveTo(x, jointY);
@@ -192,40 +183,34 @@ export function bakeLivingRoomBackdrop(dpr: number): HTMLCanvasElement {
     ctx.stroke();
   }
 
-  // 3. Living room furniture edges tucked neatly outside the expanded center rug
-  // Top-right bookshelf ledge (above rug fringe)
-  fillMisregistered(ctx, PALETTE.shelfBase, () =>
-    traceRoundedRect(ctx, 154, 56, 218, 34, 10)
-  );
-  strokeInk(ctx, () => traceRoundedRect(ctx, 154, 56, 218, 34, 10), 2.5);
+  // Subtle inward perimeter entry chevrons along the floorboard edges
+  const perimeterChevrons = [
+    { x: 195, y: 88, angle: Math.PI / 2 },
+    { x: 195, y: 604, angle: -Math.PI / 2 },
+    { x: 17, y: 344, angle: 0 },
+    { x: 373, y: 344, angle: Math.PI },
+  ];
   ctx.save();
   ctx.strokeStyle = PALETTE.padInk;
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(166, 70);
-  ctx.lineTo(246, 70);
-  ctx.moveTo(274, 80);
-  ctx.lineTo(358, 80);
-  ctx.stroke();
+  ctx.lineWidth = 2;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.globalAlpha = 0.7;
+  for (const c of perimeterChevrons) {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.angle);
+    ctx.beginPath();
+    ctx.moveTo(-4, -5);
+    ctx.lineTo(3, 0);
+    ctx.lineTo(-4, 5);
+    ctx.stroke();
+    ctx.restore();
+  }
   ctx.restore();
 
-  // Slim left sofa edge outside the rug
-  fillMisregistered(ctx, PALETTE.sofaBase, () =>
-    traceRoundedRect(ctx, -6, 152, 24, 396, 12)
-  );
-  strokeInk(ctx, () => traceRoundedRect(ctx, -6, 152, 24, 396, 12), 2.2);
-
-  // Slim right sideboard edge outside the rug
-  fillMisregistered(ctx, PALETTE.sofaBase, () =>
-    traceRoundedRect(ctx, 372, 152, 24, 240, 12)
-  );
-  strokeInk(ctx, () => traceRoundedRect(ctx, 372, 152, 24, 240, 12), 2.2);
-
-  // 4. Expanded main center living room woven rug (all placement pads sit inside)
-  const rugX = 24;
-  const rugY = 104;
-  const rugW = 342;
-  const rugH = 496;
+  // 3. Main Center Woven Rug
+  const { x: rugX, y: rugY, w: rugW, h: rugH } = RUG_RECT;
 
   // Rug fringe tassels top & bottom
   ctx.save();
@@ -257,8 +242,8 @@ export function bakeLivingRoomBackdrop(dpr: number): HTMLCanvasElement {
     ctx.clip();
 
     ctx.strokeStyle = PALETTE.rugBorder;
-    ctx.lineWidth = 1.5;
-    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.4;
+    ctx.globalAlpha = 0.48;
     for (let y = rugY + 24; y < rugY + rugH; y += 28) {
       ctx.beginPath();
       for (let x = rugX + 12; x < rugX + rugW; x += 24) {
@@ -274,202 +259,96 @@ export function bakeLivingRoomBackdrop(dpr: number): HTMLCanvasElement {
   // Rug master ink outline
   strokeInk(ctx, () => traceRoundedRect(ctx, rugX, rugY, rugW, rugH, 16), 2.5);
 
-  // 5. S-curve Toy Track Lane on the rug
-  // Track under-fill (misregistered warm cream-sand)
-  ctx.save();
-  ctx.translate(RISO_OFFSET_X, RISO_OFFSET_Y);
-  ctx.strokeStyle = PALETTE.paperCream;
-  ctx.lineWidth = 42;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  traceRugPolyline(ctx);
-  ctx.stroke();
-  ctx.restore();
+  // 4. Full-Rug Playable Grid (5x7 cells)
+  const tileW = GRID_CONFIG.cellW - 8;
+  const tileH = GRID_CONFIG.cellH - 8;
 
-  // Track subtle edge ink
-  ctx.save();
-  ctx.strokeStyle = PALETTE.rugBorder;
-  ctx.lineWidth = 44;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.globalAlpha = 0.7;
-  ctx.beginPath();
-  traceRugPolyline(ctx);
-  ctx.stroke();
-
-  ctx.strokeStyle = PALETTE.paperCream;
-  ctx.lineWidth = 36;
-  ctx.globalAlpha = 0.95;
-  ctx.beginPath();
-  traceRugPolyline(ctx);
-  ctx.stroke();
-
-  // Center stitched guide line
-  ctx.strokeStyle = PALETTE.padInk;
-  ctx.lineWidth = 1.8;
-  ctx.setLineDash([5, 8]);
-  ctx.globalAlpha = 0.8;
-  ctx.beginPath();
-  traceRugPolyline(ctx);
-  ctx.stroke();
-  ctx.restore();
-
-  // Direction chevrons subtly printed on the track
-  const chevrons = [
-    { x: 196, y: 146, angle: 0 },
-    { x: 196, y: 266, angle: Math.PI },
-    { x: 196, y: 398, angle: 0 },
-    { x: 196, y: 552, angle: Math.PI / 2 },
-  ];
-  ctx.save();
-  ctx.strokeStyle = PALETTE.padInk;
-  ctx.lineWidth = 2;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  for (const c of chevrons) {
-    ctx.save();
-    ctx.translate(c.x, c.y);
-    ctx.rotate(c.angle);
-    ctx.beginPath();
-    ctx.moveTo(-4, -5);
-    ctx.lineTo(3, 0);
-    ctx.lineTo(-4, 5);
-    ctx.stroke();
-    ctx.restore();
-  }
-  ctx.restore();
-
-  // 6. Placement Pads (13 pads)
   for (const pad of PLACEMENT_PADS) {
+    const tx = pad.x - tileW / 2;
+    const ty = pad.y - tileH / 2;
+
     ctx.save();
-    // Misregistered soft pad fill
+    // Subtle warm paper tile tint
     ctx.fillStyle = PALETTE.paperCream;
-    ctx.globalAlpha = 0.72;
+    ctx.globalAlpha = 0.42;
     ctx.beginPath();
-    ctx.ellipse(pad.x + 1.5, pad.y + 1.5, 20, 15, 0, 0, Math.PI * 2);
+    traceRoundedRect(ctx, tx + 1, ty + 1, tileW, tileH, 9);
     ctx.fill();
 
-    // Dotted pad ring
-    ctx.globalAlpha = 1;
+    // Dotted grid spot border
+    ctx.globalAlpha = 0.85;
     ctx.strokeStyle = PALETTE.padInk;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
-    ctx.ellipse(pad.x, pad.y, 19, 14, 0, 0, Math.PI * 2);
+    traceRoundedRect(ctx, tx, ty, tileW, tileH, 9);
     ctx.stroke();
 
-    // Small paw/plus dot in center
+    // Subtle center dot
     ctx.setLineDash([]);
     ctx.fillStyle = PALETTE.padInk;
+    ctx.globalAlpha = 0.7;
     ctx.beginPath();
-    ctx.arc(pad.x, pad.y, 2.2, 0, Math.PI * 2);
+    ctx.arc(pad.x, pad.y, 1.9, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
-  // 7. Toy Basket (top spawn at x=96, y=76)
-  drawToyBasket(ctx, 96, 76);
-
-  // 8. Sacred Nap Cushion (bottom goal at x=196, y=584)
-  drawNapCushion(ctx, 196, 584);
+  // 5. Sacred Nap Cushion in the center of the rug
+  drawNapCushion(ctx, NAP_ZONE.x, NAP_ZONE.y);
 
   return canvas;
 }
 
-function drawToyBasket(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-  drawContactShadow(ctx, x, y + 12, 34, 10, 1.1);
-
-  // Basket body fill
-  fillMisregistered(ctx, PALETTE.basketBase, () => {
-    ctx.moveTo(x - 30, y - 12);
-    ctx.lineTo(x + 30, y - 12);
-    ctx.lineTo(x + 23, y + 14);
-    ctx.lineTo(x - 23, y + 14);
-    ctx.closePath();
-  });
-
-  // Woven horizontal stripes (multiply)
-  withMultiply(ctx, () => {
-    ctx.strokeStyle = PALETTE.rugBorder;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x - 26, y - 3);
-    ctx.lineTo(x + 26, y - 3);
-    ctx.moveTo(x - 23, y + 5);
-    ctx.lineTo(x + 23, y + 5);
-    ctx.stroke();
-  });
-
-  // Basket rim & handles
-  strokeInk(ctx, () => {
-    ctx.moveTo(x - 30, y - 12);
-    ctx.lineTo(x + 30, y - 12);
-    ctx.lineTo(x + 23, y + 14);
-    ctx.lineTo(x - 23, y + 14);
-    ctx.closePath();
-    // Rim ellipse
-    ctx.moveTo(x + 31, y - 12);
-    ctx.ellipse(x, y - 12, 31, 6, 0, 0, Math.PI * 2);
-  }, 2.8);
-
-  // Small label badge
-  ctx.save();
-  ctx.fillStyle = PALETTE.ink;
-  ctx.font = "700 8px ui-rounded, system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("TOYS", x, y + 6);
-  ctx.restore();
-}
-
 function drawNapCushion(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-  drawContactShadow(ctx, x, y + 16, 46, 13, 1.2);
+  drawContactShadow(ctx, x, y + 14, 34, 11, 1.15);
 
   // Outer plush pillow fill
   fillMisregistered(ctx, PALETTE.cushionBase, () => {
-    ctx.ellipse(x, y, 44, 24, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y, 33, 22, 0, 0, Math.PI * 2);
   });
 
   // Inner tufted ring (multiply)
   withMultiply(ctx, () => {
     ctx.fillStyle = PALETTE.cushionTrim;
     ctx.beginPath();
-    ctx.ellipse(x + 1, y + 1, 29, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 1, y + 1, 22, 13, 0, 0, Math.PI * 2);
     ctx.fill();
   });
 
   // Corner tassels
   const tassels = [
-    [x - 42, y - 12],
-    [x + 42, y - 12],
-    [x - 42, y + 12],
-    [x + 42, y + 12],
+    [x - 31, y - 11],
+    [x + 31, y - 11],
+    [x - 31, y + 11],
+    [x + 31, y + 11],
   ];
   for (const [tx, ty] of tassels) {
     fillMisregistered(ctx, PALETTE.calicoMustard, () => {
-      ctx.arc(tx, ty, 4, 0, Math.PI * 2);
+      ctx.arc(tx, ty, 3.6, 0, Math.PI * 2);
     });
     strokeInk(ctx, () => {
-      ctx.arc(tx, ty, 4, 0, Math.PI * 2);
-    }, 2);
+      ctx.arc(tx, ty, 3.6, 0, Math.PI * 2);
+    }, 1.8);
   }
 
   // Master outline + center tuft
   strokeInk(ctx, () => {
-    ctx.ellipse(x, y, 44, 24, 0, 0, Math.PI * 2);
-  }, 3);
+    ctx.ellipse(x, y, 33, 22, 0, 0, Math.PI * 2);
+  }, 2.8);
 
   ctx.save();
   ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 1.6;
-  ctx.setLineDash([3, 4]);
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([3, 3.5]);
   ctx.beginPath();
-  ctx.ellipse(x, y, 33, 16, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, y, 24, 15, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = "700 9px ui-rounded, system-ui, sans-serif";
+  ctx.font = "800 8px ui-rounded, system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("NAP ZONE", x, y + 3);
+  ctx.fillText("NAP", x, y - 1);
+  ctx.fillText("ZONE", x, y + 8);
   ctx.restore();
 }

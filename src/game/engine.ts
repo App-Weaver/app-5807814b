@@ -3,6 +3,7 @@ import {
   AUTO_WAVE_DELAY,
   ENEMY_CONFIGS,
   EnemyType,
+  GRID_CONFIG,
   INITIAL_LIVES,
   INITIAL_TREATS,
   LASER_COOLDOWN,
@@ -11,10 +12,10 @@ import {
   LASER_SPEED_BONUS,
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
+  NAP_ZONE,
   PLACEMENT_PADS,
   Point,
-  RUG_PATH,
-  samplePath,
+  samplePerimeterSpawn,
   SELL_REFUND_RATIO,
   TOTAL_WAVES,
   TOWER_CONFIGS,
@@ -101,7 +102,6 @@ interface TowerEntity {
 interface EnemyEntity {
   id: string;
   type: EnemyType;
-  dist: number;
   x: number;
   y: number;
   angle: number;
@@ -113,8 +113,10 @@ interface EnemyEntity {
   springTimer: number;
   springPhase: "walk" | "compress" | "hop";
   springPhaseTimer: number;
-  hopStartDist: number;
-  hopTargetDist: number;
+  hopStartX: number;
+  hopStartY: number;
+  hopTargetX: number;
+  hopTargetY: number;
   hopLift: number;
   compressAmt: number;
   // Boss Fish behavior
@@ -154,6 +156,7 @@ interface ParticleEntity {
 interface SpawnEvent {
   timeOffset: number;
   type: EnemyType;
+  anchor?: Point;
 }
 
 interface LaserTrailPoint {
@@ -355,9 +358,11 @@ export class GameEngine {
       }
     }
 
-    // Check if tapping an empty placement pad
+    // Check if tapping an empty placement grid spot on the rug
+    const halfW = GRID_CONFIG.cellW / 2;
+    const halfH = GRID_CONFIG.cellH / 2;
     for (const pad of PLACEMENT_PADS) {
-      if (Math.hypot(pt.x - pad.x, pt.y - pad.y) <= 25) {
+      if (Math.abs(pt.x - pad.x) <= halfW && Math.abs(pt.y - pad.y) <= halfH) {
         const occupied = this.towers.some((t) => t.padId === pad.id);
         if (!occupied) {
           this.selectedPadId = pad.id;
@@ -495,8 +500,11 @@ export class GameEngine {
     let cursor = 0;
     for (const group of def.groups) {
       cursor += group.delayBefore;
+      // Cluster Crinkle Ball packs near a shared random perimeter entry spot
+      const packAnchor =
+        group.type === "crinkle" ? samplePerimeterSpawn() : undefined;
       for (let i = 0; i < group.count; i++) {
-        queue.push({ timeOffset: cursor, type: group.type });
+        queue.push({ timeOffset: cursor, type: group.type, anchor: packAnchor });
         cursor += group.interval;
       }
     }
@@ -599,7 +607,13 @@ export class GameEngine {
       this.waveElapsed += dt;
       while (this.spawnQueue.length > 0 && this.spawnQueue[0].timeOffset <= this.waveElapsed) {
         const next = this.spawnQueue.shift()!;
-        this.spawnEnemy(next.type, 0);
+        const spawnPt = next.anchor
+          ? {
+              x: Math.max(8, Math.min(LOGICAL_WIDTH - 8, next.anchor.x + (Math.random() - 0.5) * 34)),
+              y: Math.max(66, Math.min(626, next.anchor.y + (Math.random() - 0.5) * 34)),
+            }
+          : samplePerimeterSpawn();
+        this.spawnEnemy(next.type, spawnPt);
       }
     }
 
@@ -635,16 +649,15 @@ export class GameEngine {
     this.emitSnapshot(false);
   }
 
-  private spawnEnemy(type: EnemyType, startDist: number): void {
+  private spawnEnemy(type: EnemyType, spawnPt: Point): void {
     const cfg = ENEMY_CONFIGS[type];
-    const pos = samplePath(startDist);
+    const angle = Math.atan2(NAP_ZONE.y - spawnPt.y, NAP_ZONE.x - spawnPt.x);
     this.enemies.push({
       id: `enemy-${this.nextEntityId++}`,
       type,
-      dist: startDist,
-      x: pos.x,
-      y: pos.y,
-      angle: pos.angle,
+      x: spawnPt.x,
+      y: spawnPt.y,
+      angle,
       hp: cfg.maxHp,
       maxHp: cfg.maxHp,
       hitFlash: 0,
@@ -652,8 +665,10 @@ export class GameEngine {
       springTimer: 1.4 + Math.random() * 0.6,
       springPhase: "walk",
       springPhaseTimer: 0,
-      hopStartDist: startDist,
-      hopTargetDist: startDist,
+      hopStartX: spawnPt.x,
+      hopStartY: spawnPt.y,
+      hopTargetX: spawnPt.x,
+      hopTargetY: spawnPt.y,
       hopLift: 0,
       compressAmt: 0,
       lungeTimer: 3.0,
@@ -684,9 +699,18 @@ export class GameEngine {
       e.slowed = maxSlow > 0;
       const speedMult = 1 - maxSlow;
 
+      const dxToCenter = NAP_ZONE.x - e.x;
+      const dyToCenter = NAP_ZONE.y - e.y;
+      const distToCenter = Math.hypot(dxToCenter, dyToCenter) || 1;
+      const dirX = dxToCenter / distToCenter;
+      const dirY = dyToCenter / distToCenter;
+      e.angle = Math.atan2(dyToCenter, dxToCenter);
+
       if (e.type === "spring") {
         if (e.springPhase === "walk") {
-          e.dist += cfg.speed * speedMult * dt;
+          const step = cfg.speed * speedMult * dt;
+          e.x += dirX * step;
+          e.y += dirY * step;
           e.springTimer -= dt;
           e.compressAmt = 0;
           e.hopLift = 0;
@@ -700,15 +724,22 @@ export class GameEngine {
           if (e.springPhaseTimer <= 0) {
             e.springPhase = "hop";
             e.springPhaseTimer = 0.28;
-            e.hopStartDist = e.dist;
-            e.hopTargetDist = Math.min(RUG_PATH.totalLength, e.dist + 42 * (0.7 + 0.3 * speedMult));
+            e.hopStartX = e.x;
+            e.hopStartY = e.y;
+            const hopDist = Math.min(
+              distToCenter,
+              42 * (0.7 + 0.3 * speedMult)
+            );
+            e.hopTargetX = e.x + dirX * hopDist;
+            e.hopTargetY = e.y + dirY * hopDist;
             e.compressAmt = 0;
             this.sound.playSpringBoing();
           }
         } else if (e.springPhase === "hop") {
           e.springPhaseTimer -= dt;
           const t = Math.min(1, 1 - e.springPhaseTimer / 0.28);
-          e.dist = e.hopStartDist + (e.hopTargetDist - e.hopStartDist) * t;
+          e.x = e.hopStartX + (e.hopTargetX - e.hopStartX) * t;
+          e.y = e.hopStartY + (e.hopTargetY - e.hopStartY) * t;
           e.hopLift = Math.sin(t * Math.PI);
           if (e.springPhaseTimer <= 0) {
             e.springPhase = "walk";
@@ -717,7 +748,7 @@ export class GameEngine {
           }
         }
       } else if (e.type === "fish") {
-        // Boss periodic lunge forward
+        // Boss periodic lunge toward center Nap Cushion
         e.lungeTimer -= dt;
         if (e.lungeTimer <= 0) {
           e.lungeBoost = 1;
@@ -727,23 +758,27 @@ export class GameEngine {
           e.lungeBoost = Math.max(0, e.lungeBoost - dt * 2.2);
         }
         const lungeMult = 1 + e.lungeBoost * 2.1;
-        e.dist += cfg.speed * speedMult * lungeMult * dt;
+        const step = cfg.speed * speedMult * lungeMult * dt;
+        e.x += dirX * step;
+        e.y += dirY * step;
       } else {
-        e.dist += cfg.speed * speedMult * dt;
+        const step = cfg.speed * speedMult * dt;
+        e.x += dirX * step;
+        e.y += dirY * step;
       }
 
-      const pos = samplePath(e.dist);
-      e.x = pos.x;
-      e.y = pos.y;
-      e.angle = pos.angle;
-
-      // Reached Nap Cushion!
-      if (e.dist >= RUG_PATH.totalLength - 4) {
+      // Reached center Nap Cushion!
+      if (Math.hypot(e.x - NAP_ZONE.x, e.y - NAP_ZONE.y) <= NAP_ZONE.hitRadius) {
         this.lives = Math.max(0, this.lives - cfg.cushionDamage);
         this.enemies.splice(i, 1);
         this.sound.playCushionHit();
-        this.spawnRing(196, 584, 42, PALETTE.laserCrimson);
-        this.spawnText(196, 558, `-${cfg.cushionDamage} HP`, PALETTE.laserCrimson);
+        this.spawnRing(NAP_ZONE.x, NAP_ZONE.y, 42, PALETTE.laserCrimson);
+        this.spawnText(
+          NAP_ZONE.x,
+          NAP_ZONE.y - 26,
+          `-${cfg.cushionDamage} HP`,
+          PALETTE.laserCrimson
+        );
 
         if (this.lives <= 0) {
           this.phase = "defeat";
@@ -846,21 +881,26 @@ export class GameEngine {
 
   private pickTarget(tower: TowerEntity, range: number): EnemyEntity | null {
     let chosen: EnemyEntity | null = null;
+    let chosenCenterDist = Infinity;
     for (const e of this.enemies) {
       if (Math.hypot(e.x - tower.x, e.y - tower.y) > range) continue;
+      const distToNap = Math.hypot(e.x - NAP_ZONE.x, e.y - NAP_ZONE.y);
       if (!chosen) {
         chosen = e;
+        chosenCenterDist = distToNap;
         continue;
       }
       if (tower.type === "black") {
-        // Sniper prioritizes highest HP (tiebreak by progress)
-        if (e.hp > chosen.hp || (e.hp === chosen.hp && e.dist > chosen.dist)) {
+        // Sniper prioritizes highest HP (tiebreak by closest to Nap Cushion)
+        if (e.hp > chosen.hp || (e.hp === chosen.hp && distToNap < chosenCenterDist)) {
           chosen = e;
+          chosenCenterDist = distToNap;
         }
       } else {
-        // Standard: furthest along the rug
-        if (e.dist > chosen.dist) {
+        // Standard: closest to the center Nap Cushion
+        if (distToNap < chosenCenterDist) {
           chosen = e;
+          chosenCenterDist = distToNap;
         }
       }
     }
@@ -895,7 +935,7 @@ export class GameEngine {
     enemy.hp -= amount;
     enemy.hitFlash = 1;
 
-    // Wave 10 Boss spawns 5 Crinkle Balls at 50% HP
+    // Wave 10 Boss spawns 5 Crinkle Balls at 50% HP around its position
     if (
       enemy.type === "fish" &&
       !enemy.spawnedHalfHpCrinkles &&
@@ -905,7 +945,11 @@ export class GameEngine {
       enemy.spawnedHalfHpCrinkles = true;
       this.spawnText(enemy.x, enemy.y - 30, "CRINKLE SWARM!", PALETTE.crinklePink);
       for (let k = 0; k < 5; k++) {
-        this.spawnEnemy("crinkle", Math.max(0, enemy.dist - 10 - k * 13));
+        const a = (k / 5) * Math.PI * 2;
+        this.spawnEnemy("crinkle", {
+          x: enemy.x + Math.cos(a) * 18,
+          y: enemy.y + Math.sin(a) * 18,
+        });
       }
     }
 
@@ -1021,8 +1065,13 @@ export class GameEngine {
 
   private getLeadEnemy(): EnemyEntity | null {
     let lead: EnemyEntity | null = null;
+    let bestDist = Infinity;
     for (const e of this.enemies) {
-      if (!lead || e.dist > lead.dist) lead = e;
+      const d = Math.hypot(e.x - NAP_ZONE.x, e.y - NAP_ZONE.y);
+      if (!lead || d < bestDist) {
+        lead = e;
+        bestDist = d;
+      }
     }
     return lead;
   }
@@ -1042,7 +1091,7 @@ export class GameEngine {
       ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
     }
 
-    // 2. Highlight selected pad + live range preview
+    // 2. Highlight selected grid spot + live range preview
     if (this.selectedPadId) {
       const pad = PLACEMENT_PADS.find((p) => p.id === this.selectedPadId);
       if (pad) {
@@ -1050,11 +1099,19 @@ export class GameEngine {
         const previewRange = TOWER_CONFIGS[previewType].tiers[0].range;
         this.drawRangeRing(ctx, pad.x, pad.y, previewRange, PALETTE.ink);
 
+        const tileW = GRID_CONFIG.cellW - 8;
+        const tileH = GRID_CONFIG.cellH - 8;
         ctx.save();
         ctx.strokeStyle = PALETTE.tabbyBody;
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.ellipse(pad.x, pad.y, 22, 16, 0, 0, Math.PI * 2);
+        ctx.roundRect(
+          pad.x - tileW / 2,
+          pad.y - tileH / 2,
+          tileW,
+          tileH,
+          9
+        );
         ctx.stroke();
         ctx.restore();
       }

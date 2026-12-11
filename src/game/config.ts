@@ -21,6 +21,37 @@ export interface Point {
   y: number;
 }
 
+// Center Nap Cushion & Full-Rug Playable Grid
+export const RUG_RECT = {
+  x: 35,
+  y: 112,
+  w: 320,
+  h: 464,
+} as const;
+
+export const GRID_CONFIG = {
+  cols: 5,
+  rows: 7,
+  cellW: 58,
+  cellH: 60,
+  originX: 50,
+  originY: 134,
+  centerCol: 2,
+  centerRow: 3,
+} as const;
+
+export const NAP_ZONE = {
+  x:
+    GRID_CONFIG.originX +
+    GRID_CONFIG.centerCol * GRID_CONFIG.cellW +
+    GRID_CONFIG.cellW / 2, // 195
+  y:
+    GRID_CONFIG.originY +
+    GRID_CONFIG.centerRow * GRID_CONFIG.cellH +
+    GRID_CONFIG.cellH / 2, // 344
+  hitRadius: 28,
+} as const;
+
 export interface TowerTierStats {
   damage: number;
   cooldown: number; // 0 for passive
@@ -49,9 +80,9 @@ export const TOWER_CONFIGS: Record<TowerType, TowerConfig> = {
     baseCost: 50,
     upgradeCosts: [Math.round(50 * 0.75), Math.round(50 * 1.25)], // 38, 63
     tiers: [
-      { damage: 14, cooldown: 0.55, range: 82 },
-      { damage: 20, cooldown: 0.48, range: 90 },
-      { damage: 29, cooldown: 0.41, range: 98 },
+      { damage: 14, cooldown: 0.55, range: 104 },
+      { damage: 20, cooldown: 0.48, range: 114 },
+      { damage: 29, cooldown: 0.41, range: 124 },
     ],
     description: "Fast single-target paw swipes.",
   },
@@ -63,9 +94,9 @@ export const TOWER_CONFIGS: Record<TowerType, TowerConfig> = {
     baseCost: 80,
     upgradeCosts: [Math.round(80 * 0.75), Math.round(80 * 1.25)], // 60, 100
     tiers: [
-      { damage: 18, cooldown: 1.25, range: 95, splashRadius: 42 },
-      { damage: 27, cooldown: 1.15, range: 103, splashRadius: 52 },
-      { damage: 40, cooldown: 1.05, range: 112, splashRadius: 64 },
+      { damage: 18, cooldown: 1.25, range: 114, splashRadius: 46 },
+      { damage: 27, cooldown: 1.15, range: 124, splashRadius: 56 },
+      { damage: 40, cooldown: 1.05, range: 134, splashRadius: 68 },
     ],
     description: "Bats a rolling marble for splash damage.",
   },
@@ -77,9 +108,9 @@ export const TOWER_CONFIGS: Record<TowerType, TowerConfig> = {
     baseCost: 70,
     upgradeCosts: [Math.round(70 * 0.75), Math.round(70 * 1.25)], // 53, 88
     tiers: [
-      { damage: 0, cooldown: 0, range: 88, slowFactor: 0.35 },
-      { damage: 0, cooldown: 0, range: 102, slowFactor: 0.42 },
-      { damage: 0, cooldown: 0, range: 118, slowFactor: 0.5 },
+      { damage: 0, cooldown: 0, range: 108, slowFactor: 0.35 },
+      { damage: 0, cooldown: 0, range: 122, slowFactor: 0.42 },
+      { damage: 0, cooldown: 0, range: 138, slowFactor: 0.5 },
     ],
     description: "Pulsing loaf aura slows nearby toys.",
   },
@@ -91,9 +122,9 @@ export const TOWER_CONFIGS: Record<TowerType, TowerConfig> = {
     baseCost: 110,
     upgradeCosts: [Math.round(110 * 0.75), Math.round(110 * 1.25)], // 83, 138
     tiers: [
-      { damage: 55, cooldown: 2.1, range: 145 },
-      { damage: 88, cooldown: 1.85, range: 158 },
-      { damage: 138, cooldown: 1.6, range: 172 },
+      { damage: 55, cooldown: 2.1, range: 168 },
+      { damage: 88, cooldown: 1.85, range: 182 },
+      { damage: 138, cooldown: 1.6, range: 198 },
     ],
     description: "Long-range pounce targeting highest-HP toys.",
   },
@@ -106,7 +137,7 @@ export interface EnemyConfig {
   name: string;
   archetype: string;
   maxHp: number;
-  speed: number; // logical px/s
+  speed: number; // logical px/s (tuned for open-field perimeter -> center distance)
   treats: number;
   cushionDamage: number;
   radius: number;
@@ -118,7 +149,7 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     name: "Wind-Up Mouse",
     archetype: "Standard",
     maxHp: 40,
-    speed: 52,
+    speed: 30,
     treats: 8,
     cushionDamage: 1,
     radius: 13,
@@ -128,7 +159,7 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     name: "Crinkle Ball",
     archetype: "Swarm",
     maxHp: 18,
-    speed: 82,
+    speed: 48,
     treats: 4,
     cushionDamage: 1,
     radius: 10,
@@ -138,7 +169,7 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     name: "Plastic Spring",
     archetype: "Sprinter",
     maxHp: 34,
-    speed: 55,
+    speed: 32,
     treats: 9,
     cushionDamage: 1,
     radius: 12,
@@ -148,7 +179,7 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     name: "Catnip Banana",
     archetype: "Tank",
     maxHp: 195,
-    speed: 34,
+    speed: 20,
     treats: 20,
     cushionDamage: 1,
     radius: 17,
@@ -158,7 +189,7 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     name: "Motorized Flopping Fish",
     archetype: "Wave 10 Boss",
     maxHp: 1450,
-    speed: 28,
+    speed: 17,
     treats: 100,
     cushionDamage: 5,
     radius: 23,
@@ -182,15 +213,15 @@ export const WAVE_SCHEDULE: WaveDefinition[] = [
   {
     wave: 1,
     label: "5 Wind-Up Mice",
-    groups: [{ type: "mouse", count: 5, interval: 1.45, delayBefore: 0.4 }],
+    groups: [{ type: "mouse", count: 5, interval: 1.55, delayBefore: 0.4 }],
   },
   {
     wave: 2,
     label: "9 Mice + 5 Crinkle Balls",
     groups: [
-      { type: "mouse", count: 5, interval: 1.0, delayBefore: 0.25 },
+      { type: "mouse", count: 5, interval: 1.05, delayBefore: 0.25 },
       { type: "crinkle", count: 5, interval: 0.28, delayBefore: 1.0 },
-      { type: "mouse", count: 4, interval: 0.85, delayBefore: 1.0 },
+      { type: "mouse", count: 4, interval: 0.9, delayBefore: 1.0 },
     ],
   },
   {
@@ -198,10 +229,10 @@ export const WAVE_SCHEDULE: WaveDefinition[] = [
     label: "3×7 Crinkle Packs + 10 Mice + 3 Springs",
     groups: [
       { type: "crinkle", count: 7, interval: 0.2, delayBefore: 0.2 },
-      { type: "mouse", count: 5, interval: 0.62, delayBefore: 0.7 },
+      { type: "mouse", count: 5, interval: 0.65, delayBefore: 0.7 },
       { type: "crinkle", count: 7, interval: 0.19, delayBefore: 0.75 },
       { type: "spring", count: 3, interval: 0.85, delayBefore: 0.8 },
-      { type: "mouse", count: 5, interval: 0.58, delayBefore: 0.7 },
+      { type: "mouse", count: 5, interval: 0.6, delayBefore: 0.7 },
       { type: "crinkle", count: 7, interval: 0.18, delayBefore: 0.7 },
     ],
   },
@@ -304,106 +335,56 @@ export function waveClearBonus(wave: number): number {
   return 20 + wave * 5;
 }
 
-// Single-lane S-curve living room rug path from Toy Basket (top) to Nap Cushion (bottom)
-// Kept cleanly between HUD top (~64px) and bottom controls (~112px).
-export const RAW_PATH_POINTS: Point[] = [
-  { x: 96, y: 74 },   // Toy Basket exit
-  { x: 96, y: 126 },
-  { x: 112, y: 146 },
-  { x: 286, y: 146 }, // Upper right turn
-  { x: 314, y: 168 },
-  { x: 314, y: 242 },
-  { x: 286, y: 266 },
-  { x: 102, y: 266 }, // Middle left turn
-  { x: 74, y: 290 },
-  { x: 74, y: 374 },
-  { x: 102, y: 398 },
-  { x: 286, y: 398 }, // Lower right turn
-  { x: 314, y: 422 },
-  { x: 314, y: 500 },
-  { x: 286, y: 522 },
-  { x: 196, y: 522 }, // Approach Nap Cushion
-  { x: 196, y: 582 }, // Nap Cushion center
-];
-
-export interface PathSegment {
-  ax: number;
-  ay: number;
-  bx: number;
-  by: number;
-  length: number;
-  startDist: number;
-}
-
-export interface CompiledPath {
-  points: Point[];
-  segments: PathSegment[];
-  totalLength: number;
-}
-
-function buildCompiledPath(points: Point[]): CompiledPath {
-  const segments: PathSegment[] = [];
-  let acc = 0;
-  for (let i = 0; i < points.length - 1; i++) {
-    const a = points[i];
-    const b = points[i + 1];
-    const length = Math.hypot(b.x - a.x, b.y - a.y);
-    segments.push({
-      ax: a.x,
-      ay: a.y,
-      bx: b.x,
-      by: b.y,
-      length,
-      startDist: acc,
-    });
-    acc += length;
-  }
-  return { points, segments, totalLength: acc };
-}
-
-export const RUG_PATH: CompiledPath = buildCompiledPath(RAW_PATH_POINTS);
-
-export function samplePath(dist: number): { x: number; y: number; angle: number } {
-  const clamped = Math.max(0, Math.min(dist, RUG_PATH.totalLength));
-  for (let i = 0; i < RUG_PATH.segments.length; i++) {
-    const seg = RUG_PATH.segments[i];
-    if (clamped <= seg.startDist + seg.length || i === RUG_PATH.segments.length - 1) {
-      const t = seg.length > 0 ? (clamped - seg.startDist) / seg.length : 0;
-      return {
-        x: seg.ax + (seg.bx - seg.ax) * t,
-        y: seg.ay + (seg.by - seg.ay) * t,
-        angle: Math.atan2(seg.by - seg.ay, seg.bx - seg.ax),
-      };
-    }
-  }
-  const last = RUG_PATH.points[RUG_PATH.points.length - 1];
-  return { x: last.x, y: last.y, angle: Math.PI / 2 };
-}
-
 export interface PadSlot {
   id: string;
+  col: number;
+  row: number;
   x: number;
   y: number;
-  surface: "rug" | "sofa" | "shelf";
+  surface: "rug";
 }
 
-// 13 fixed placement pads — all positioned cleanly on the expanded center rug
-export const PLACEMENT_PADS: PadSlot[] = [
-  // First S-bend & left-upper rug flank
-  { id: "pad-1", x: 58, y: 206, surface: "rug" },
-  { id: "pad-2", x: 136, y: 206, surface: "rug" },
-  { id: "pad-3", x: 204, y: 206, surface: "rug" },
-  { id: "pad-4", x: 266, y: 206, surface: "rug" },
-  // Second S-bend & right-middle rug flank
-  { id: "pad-5", x: 128, y: 332, surface: "rug" },
-  { id: "pad-6", x: 204, y: 332, surface: "rug" },
-  { id: "pad-7", x: 278, y: 332, surface: "rug" },
-  { id: "pad-8", x: 332, y: 332, surface: "rug" },
-  // Third S-bend & left-lower rug flank
-  { id: "pad-9", x: 64, y: 460, surface: "rug" },
-  { id: "pad-10", x: 138, y: 460, surface: "rug" },
-  { id: "pad-11", x: 206, y: 460, surface: "rug" },
-  { id: "pad-12", x: 266, y: 460, surface: "rug" },
-  // Lower-left rug guard near Nap Cushion
-  { id: "pad-13", x: 100, y: 548, surface: "rug" },
-];
+function buildRugGridPads(): PadSlot[] {
+  const pads: PadSlot[] = [];
+  for (let row = 0; row < GRID_CONFIG.rows; row++) {
+    for (let col = 0; col < GRID_CONFIG.cols; col++) {
+      // Reserve center cell for the Sacred Nap Cushion
+      if (col === GRID_CONFIG.centerCol && row === GRID_CONFIG.centerRow) {
+        continue;
+      }
+      pads.push({
+        id: `pad-${col}-${row}`,
+        col,
+        row,
+        x: GRID_CONFIG.originX + col * GRID_CONFIG.cellW + GRID_CONFIG.cellW / 2,
+        y: GRID_CONFIG.originY + row * GRID_CONFIG.cellH + GRID_CONFIG.cellH / 2,
+        surface: "rug",
+      });
+    }
+  }
+  return pads;
+}
+
+// 34 grid spots covering the entire center rug around the Nap Cushion
+export const PLACEMENT_PADS: PadSlot[] = buildRugGridPads();
+
+/**
+ * Picks a random spawn location outside the rug along any of the 4 living-room edges.
+ */
+export function samplePerimeterSpawn(): Point {
+  const side = Math.floor(Math.random() * 4);
+  if (side === 0) {
+    // Top edge (above rug, below top HUD)
+    return { x: 18 + Math.random() * (LOGICAL_WIDTH - 36), y: 66 };
+  }
+  if (side === 1) {
+    // Bottom edge (below rug, above bottom HUD)
+    return { x: 18 + Math.random() * (LOGICAL_WIDTH - 36), y: 626 };
+  }
+  if (side === 2) {
+    // Left edge (outside rug)
+    return { x: 8, y: 78 + Math.random() * (614 - 78) };
+  }
+  // Right edge (outside rug)
+  return { x: LOGICAL_WIDTH - 8, y: 78 + Math.random() * (614 - 78) };
+}

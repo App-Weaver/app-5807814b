@@ -197,7 +197,7 @@ export function GameShell({ initialUser, initialDebugSprites }: GameShellProps) 
           !hud.selectedTower && (
             <div className="riso-fade-in pointer-events-none absolute inset-x-4 top-16 z-10 flex justify-center">
               <div className="rounded-xl border-2 border-[#2B2344] bg-[#F4EFE6]/95 px-3 py-1.5 text-center text-[11px] font-extrabold text-[#2B2344] shadow-[2px_2px_0_#2B2344]">
-                Tap any dotted pad to place a cat · Best: Wave {hud.bestWave}/10
+                Tap any rug tile to place a cat & defend the center Nap Zone · Best: W{hud.bestWave}/10
               </div>
             </div>
           )}
