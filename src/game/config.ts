@@ -1,7 +1,7 @@
 export const LOGICAL_WIDTH = 390;
 export const LOGICAL_HEIGHT = 700;
 
-export const INITIAL_TREATS = 100;
+export const INITIAL_TREATS = 165;
 export const INITIAL_LIVES = 8;
 export const TOTAL_WAVES = 10;
 export const SELL_REFUND_RATIO = 0.65;
@@ -25,50 +25,50 @@ export const DIFFICULTY_PRESETS: Record<DifficultyLevel, DifficultyPreset> = {
   1: {
     level: 1,
     label: "Cozy Nap",
-    startingTreats: 130,
+    startingTreats: 240,
     startingLives: 12,
-    enemyHpMult: 0.65,
-    enemySpeedMult: 0.78,
+    enemyHpMult: 0.6,
+    enemySpeedMult: 0.55,
     badgeBg: "#88D44E",
     badgeText: "#2B2344",
   },
   2: {
     level: 2,
     label: "Playful",
-    startingTreats: 115,
+    startingTreats: 200,
     startingLives: 10,
-    enemyHpMult: 0.82,
-    enemySpeedMult: 0.9,
+    enemyHpMult: 0.78,
+    enemySpeedMult: 0.7,
     badgeBg: "#1AB5A3",
     badgeText: "#2B2344",
   },
   3: {
     level: 3,
     label: "Fierce",
-    startingTreats: 100,
+    startingTreats: 165,
     startingLives: 8,
-    enemyHpMult: 1.0,
-    enemySpeedMult: 1.0,
+    enemyHpMult: 0.95,
+    enemySpeedMult: 0.82,
     badgeBg: "#E68A4C",
     badgeText: "#2B2344",
   },
   4: {
     level: 4,
     label: "Chaos",
-    startingTreats: 90,
+    startingTreats: 140,
     startingLives: 7,
-    enemyHpMult: 1.25,
-    enemySpeedMult: 1.12,
+    enemyHpMult: 1.2,
+    enemySpeedMult: 0.95,
     badgeBg: "#FF6B4A",
     badgeText: "#FFFDF8",
   },
   5: {
     level: 5,
     label: "Cat-astrophe",
-    startingTreats: 80,
+    startingTreats: 120,
     startingLives: 6,
-    enemyHpMult: 1.55,
-    enemySpeedMult: 1.24,
+    enemyHpMult: 1.45,
+    enemySpeedMult: 1.08,
     badgeBg: "#FF1E2D",
     badgeText: "#FFFDF8",
   },
@@ -217,7 +217,7 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     name: "Wind-Up Mouse",
     archetype: "Standard",
     maxHp: 52,
-    speed: 44,
+    speed: 32,
     treats: 6,
     cushionDamage: 1,
     radius: 13,
@@ -227,7 +227,7 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     name: "Crinkle Ball",
     archetype: "Swarm",
     maxHp: 26,
-    speed: 66,
+    speed: 48,
     treats: 3,
     cushionDamage: 1,
     radius: 10,
@@ -237,7 +237,7 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     name: "Plastic Spring",
     archetype: "Sprinter",
     maxHp: 48,
-    speed: 45,
+    speed: 33,
     treats: 7,
     cushionDamage: 1,
     radius: 12,
@@ -247,7 +247,7 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     name: "Catnip Banana",
     archetype: "Tank",
     maxHp: 290,
-    speed: 28,
+    speed: 20,
     treats: 14,
     cushionDamage: 2,
     radius: 17,
@@ -257,7 +257,7 @@ export const ENEMY_CONFIGS: Record<EnemyType, EnemyConfig> = {
     name: "Motorized Flopping Fish",
     archetype: "Wave 10 Boss",
     maxHp: 2600,
-    speed: 23,
+    speed: 17,
     treats: 100,
     cushionDamage: 6,
     radius: 23,
@@ -412,7 +412,7 @@ export function waveEnemyHpMultiplier(wave: number): number {
 }
 
 export function waveEnemySpeedMultiplier(wave: number): number {
-  return 1 + Math.max(0, wave - 1) * 0.04;
+  return 1 + Math.max(0, wave - 1) * 0.025;
 }
 
 export interface PadSlot {
